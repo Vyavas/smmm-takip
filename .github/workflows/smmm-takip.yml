@@ -1,0 +1,38 @@
+name: SMMM sonuç takibi
+
+on:
+  schedule:
+    - cron: "7 * * * *"   # her saat başı (7. dakikada; GitHub yoğunluğunu önlemek için)
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Test bildirimi gönder (true/false)"
+        default: "false"
+
+permissions:
+  actions: write   # sonuç bulununca workflow'u kapatmak için
+  contents: read
+
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Google kütüphanesini kur
+        run: pip install --quiet google-auth requests
+
+      - name: Sonuçları kontrol et
+        id: kontrol
+        env:
+          GCAL_SERVIS_HESABI_JSON: ${{ secrets.GCAL_SERVIS_HESABI_JSON }}
+          GCAL_TAKVIM_ID: ${{ secrets.GCAL_TAKVIM_ID }}
+          TEST_MODU: ${{ github.event.inputs.test || 'false' }}
+        run: python3 smmm_takip.py
+
+      - name: Sonuç bulundu – takibi durdur
+        if: steps.kontrol.outputs.found == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow disable "SMMM sonuç takibi" --repo "${{ github.repository }}"

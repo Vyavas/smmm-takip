@@ -122,7 +122,7 @@ def takvime_ekle(baslik: str, aciklama: str) -> None:
         bilgi, scopes=["https://www.googleapis.com/auth/calendar.events"]
     )
     oturum = AuthorizedSession(kimlik)
-    bas = datetime.now(timezone.utc) + timedelta(minutes=32)
+    bas = datetime.now(timezone.utc) + timedelta(minutes=11)
     bit = bas + timedelta(minutes=15)
     etkinlik = {
         "summary": baslik,

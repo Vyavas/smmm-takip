@@ -2,15 +2,11 @@ name: SMMM sonuç takibi
 
 on:
   schedule:
-    - cron: "7 * * * *"   # her saat başı (7. dakikada; GitHub yoğunluğunu önlemek için)
+    - cron: "7 * * * *"
   workflow_dispatch:
-    inputs:
-      test:
-        description: "Test bildirimi gönder (true/false)"
-        default: "false"
 
 permissions:
-  actions: write   # sonuç bulununca workflow'u kapatmak için
+  actions: write
   contents: read
 
 jobs:
@@ -28,7 +24,7 @@ jobs:
         env:
           GCAL_SERVIS_HESABI_JSON: ${{ secrets.GCAL_SERVIS_HESABI_JSON }}
           GCAL_TAKVIM_ID: ${{ secrets.GCAL_TAKVIM_ID }}
-          TEST_MODU: ${{ github.event.inputs.test || 'false' }}
+          TEST_MODU: ${{ github.event_name == 'workflow_dispatch' }}
         run: python3 smmm_takip.py
 
       - name: Sonuç bulundu – takibi durdur
